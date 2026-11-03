@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klankschalen</title>
+<link rel="icon" href="logo.png">
+<style>
+  :root {
+    --bg1: #15110d; --bg2: #2a1f16; --text: #f3e9dc; --muted: #b9a892;
+    --accent: #e2b66b; --panel: rgba(255, 240, 220, .06); --line: rgba(255, 240, 220, .14);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 35%, var(--bg2), var(--bg1) 70%);
+    color: var(--text); font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden; user-select: none;
+  }
+  header { position: relative; text-align: center; padding: 22px 16px 0; }
+  #lang {
+    position: absolute; right: 16px; top: 14px; z-index: 4;
+    background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  #lang option, #lang optgroup { background: var(--bg2); color: var(--text); }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  header h1 { margin: 0; font-weight: 300; letter-spacing: .3em; font-size: 15px; text-transform: uppercase; color: var(--muted); }
+  #stage { position: relative; flex: 1; min-height: 260px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  .nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font-size: 30px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; transition: background .2s, transform .15s;
+  }
+  .nav:hover { background: rgba(255, 240, 220, .14); }
+  .nav:active { transform: translateY(-50%) scale(.92); }
+  #prev { left: max(16px, 4vw); } #next { right: max(16px, 4vw); }
+  #info { text-align: center; padding: 0 16px; }
+  #name { font-size: 30px; font-weight: 300; margin: 0; }
+  #meta { color: var(--accent); font-size: 14px; letter-spacing: .08em; margin-top: 4px; }
+  #desc { color: var(--muted); font-size: 14px; max-width: 520px; margin: 8px auto 0; min-height: 2.6em; }
+  #dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 4px; }
+  #dots button { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
+  #dots button.on { background: var(--accent); transform: scale(1.3); }
+  #controls {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 22px;
+    padding: 14px 16px 10px;
+  }
+  .btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--text);
+    padding: 9px 18px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .btn:hover { background: rgba(255, 240, 220, .14); }
+  .btn.on { background: var(--accent); color: #23180c; border-color: var(--accent); }
+  label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  input[type=range] { width: 110px; accent-color: var(--accent); }
+  footer { display: flex; justify-content: space-between; gap: 12px; padding: 6px 16px 12px; font-size: 12px; color: var(--muted); opacity: .75; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-family: inherit; }
+  #start {
+    position: absolute; inset: 0; z-index: 3; display: grid; place-items: center;
+    background: rgba(10, 8, 6, .55); backdrop-filter: blur(3px); font-size: 17px; color: var(--text); cursor: pointer;
+  }
+  #start span { border: 1px solid var(--line); background: var(--panel); padding: 14px 26px; border-radius: 999px; }
+  @media (max-width: 600px) {
+    .nav { width: 46px; height: 46px; font-size: 24px; }
+    #name { font-size: 24px; }
+    footer .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="app"></h1>
+  <select id="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="nl">Nederlands</option>
+    <optgroup label="More languages">
+      <option value="de">Deutsch</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+    </optgroup>
+  </select>
+</header>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <button class="nav" id="prev">‹</button>
+  <button class="nav" id="next">›</button>
+  <div id="start"><span data-t="start"></span></div>
+</div>
+
+<div id="info">
+  <h2 id="name"></h2>
+  <div id="meta"></div>
+  <div id="desc"></div>
+  <div id="dots"></div>
+</div>
+
+<div id="controls">
+  <button class="btn" id="strike"><span data-t="strike"></span> <kbd data-t="space"></kbd></button>
+  <button class="btn" id="rub"><span data-t="rub"></span> <kbd>W</kbd></button>
+  <button class="btn" id="hush"><span data-t="hush"></span> <kbd>S</kbd></button>
+  <label><span data-t="volume"></span> <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label>
+  <label><span data-t="reverb"></span> <input type="range" id="verb" min="0" max="1" step="0.01" value="0.45"></label>
+</div>
+
+<footer>
+  <span class="keys" data-t="keys"></span>
+  <span><a href="https://urbantechmonk.gumroad.com/coffee" target="_blank" rel="noopener" data-t="donate"></a> · <span data-t="app"></span> 1.1</span>
+</footer>
+
+<script>
+// ---------- Schalen ----------
+// partials: [frequentieverhouding, sterkte, nagalm-factor t.o.v. grondtoon]
+const TIBETAN = [[1, 1, 1], [2.76, .5, .55], [5.4, .25, .3], [8.9, .12, .18], [13.3, .05, .1]];
+const tib = (s) => TIBETAN.map(([r, a, d], i) => [i ? r * s : 1, a, d]);
+const BOWLS = [
+  { type: 'large', note: 'C3', f: 130.81, chakra: 'root', decay: 32, beat: .7, size: 1.12, depth: .8,
+    partials: tib(1.0), metal: ['#4a2c14', '#a8743a', '#f0c987'], cushion: '#7a1f1f' },
+  { type: 'tibetan', note: 'D3', f: 146.83, chakra: 'sacral', decay: 28, beat: 1.1, size: 1.05, depth: .78,
+    partials: tib(.99), metal: ['#4d2a12', '#b0783a', '#f4cf8f'], cushion: '#b5531c' },
+  { type: 'tibetan', note: 'E3', f: 164.81, chakra: 'solar', decay: 26, beat: 1.4, size: 1.0, depth: .76,
+    partials: tib(1.02), metal: ['#51331a', '#b98a45', '#f7dc9c'], cushion: '#c49a1a' },
+  { type: 'tibetan', note: 'F3', f: 174.61, chakra: 'heart', decay: 25, beat: .9, size: .97, depth: .74,
+    partials: tib(.98), metal: ['#47311b', '#a98448', '#ecd39d'], cushion: '#2f6b3a' },
+  { type: 'tibetan', note: 'G3', f: 196.0, chakra: 'throat', decay: 23, beat: 1.8, size: .93, depth: .72,
+    partials: tib(1.01), metal: ['#4b2e17', '#b07c40', '#f2cd8e'], cushion: '#2a5d8a' },
+  { type: 'tibetan', note: 'A3', f: 220.0, chakra: 'third', decay: 21, beat: 1.2, size: .88, depth: .7,
+    partials: tib(1.03), metal: ['#45301d', '#a6854f', '#e9d6a6'], cushion: '#3b3486' },
+  { type: 'tibetan', note: 'B3', f: 246.94, chakra: 'crown', decay: 19, beat: 2.2, size: .84, depth: .68,
+    partials: tib(.995), metal: ['#4a2f1a', '#b38448', '#f4d79e'], cushion: '#6b2f7d' },
+  { type: 'crystal', note: 'C4', f: 261.63, chakra: 'quartz', decay: 40, beat: .5, size: 1.08, depth: .9, crystal: true,
+    partials: [[1, 1, 1], [2.92, .1, .5], [5.8, .03, .25], [9.6, .01, .15]], metal: ['#a9aeb5', '#e4e7ea', '#ffffff'], cushion: '#3a3a40' },
+  { type: 'rin', note: 'E5', f: 659.26, chakra: 'temple', decay: 13, beat: 2.6, size: .7, depth: 1.0,
+    partials: [[1, 1, 1], [2.65, .7, .6], [4.9, .45, .4], [7.6, .28, .25], [10.9, .14, .15]], metal: ['#2a1a10', '#6e4a2a', '#c99a62'], cushion: '#9c1c2a' },
+];
+
+// ---------- Talen ----------
+// desc staat in dezelfde volgorde als BOWLS
+const KEYS = (or, sw, ch, rim) => `<kbd>&lt;</kbd> <kbd>&gt;</kbd> ${or} <kbd>←</kbd> <kbd>→</kbd> ${sw} · <kbd>1</kbd>–<kbd>9</kbd> ${ch} · ${rim}`;
+const LANGS = {
+  en: {
+    app: 'Singing Bowls', prev: 'Previous bowl (< or ←)', next: 'Next bowl (> or →)', start: 'Click to open the singing bowls',
+    strike: 'Strike', space: 'space', rub: 'Let it sing', hush: 'Silence', volume: 'Volume', reverb: 'Reverb',
+    keys: KEYS('or', 'switch', 'choose', 'click near the rim for a brighter tone'), donate: '☕ Buy me a coffee', more: 'More languages',
+    type: { large: 'Large Tibetan bowl', tibetan: 'Tibetan bowl', crystal: 'Crystal bowl', rin: 'Japanese rin' },
+    chakra: { root: 'Root', sacral: 'Sacral', solar: 'Solar plexus', heart: 'Heart', throat: 'Throat', third: 'Third eye', crown: 'Crown', quartz: 'Quartz', temple: 'Temple bell' },
+    desc: [
+      'Deep and grounding. Hand-hammered bronze with a long, slowly undulating resonance.',
+      'Warm and flowing, with a gentle beating between the overtones.',
+      'Bright and powerful. A good bowl to open a session with.',
+      'Round and open. The overtones keep singing softly for a long time.',
+      'Singing and light, with a lively shimmer.',
+      'Fine and focused. Lovely for meditation and concentration.',
+      'The smallest of the series: clear and floating.',
+      'An almost pure tone of frosted quartz. Best when you let it sing.',
+      'Small, deep temple bowl with a clear, penetrating sound.',
+    ],
+  },
+  nl: {
+    app: 'Klankschalen', prev: 'Vorige schaal (< of ←)', next: 'Volgende schaal (> of →)', start: 'Klik om de klankschalen te openen',
+    strike: 'Aanslaan', space: 'spatie', rub: 'Laten zingen', hush: 'Stilte', volume: 'Volume', reverb: 'Galm',
+    keys: KEYS('of', 'wisselen', 'kiezen', 'klik dicht bij de rand voor een helderdere klank'), donate: '☕ Trakteer me op een koffie', more: 'Meer talen',
+    type: { large: 'Grote Tibetaanse schaal', tibetan: 'Tibetaanse schaal', crystal: 'Kristallen schaal', rin: 'Japanse rin' },
+    chakra: { root: 'Wortel', sacral: 'Sacraal', solar: 'Zonnevlecht', heart: 'Hart', throat: 'Keel', third: 'Derde oog', crown: 'Kruin', quartz: 'Kwarts', temple: 'Tempelklok' },
+    desc: [
+      'Diep en aardend. Handgehamerd brons met een lange, langzaam golvende nagalm.',
+      'Warm en vloeiend, met een zachte zweving tussen de boventonen.',
+      'Helder en krachtig. Een goede schaal om een sessie mee te openen.',
+      'Rond en open. De boventonen blijven lang zacht doorzingen.',
+      'Zingend en licht, met een levendige zweving.',
+      'Fijn en geconcentreerd. Mooi voor meditatie en focus.',
+      'De kleinste uit de reeks: helder en zwevend.',
+      'Bijna zuivere toon van gezandstraald kwarts. Laat haar vooral zingen.',
+      'Kleine, diepe tempelschaal met een heldere, doordringende klank.',
+    ],
+  },
+  de: {
+    app: 'Klangschalen', prev: 'Vorherige Schale (< oder ←)', next: 'Nächste Schale (> oder →)', start: 'Klicken, um die Klangschalen zu öffnen',
+    strike: 'Anschlagen', space: 'Leertaste', rub: 'Singen lassen', hush: 'Stille', volume: 'Lautstärke', reverb: 'Hall',
+    keys: KEYS('oder', 'wechseln', 'wählen', 'nahe am Rand klicken für einen helleren Klang'), donate: '☕ Spendier mir einen Kaffee', more: 'Weitere Sprachen',
+    type: { large: 'Große tibetische Klangschale', tibetan: 'Tibetische Klangschale', crystal: 'Kristallklangschale', rin: 'Japanische Rin' },
+    chakra: { root: 'Wurzel', sacral: 'Sakral', solar: 'Solarplexus', heart: 'Herz', throat: 'Hals', third: 'Drittes Auge', crown: 'Krone', quartz: 'Quarz', temple: 'Tempelglocke' },
+    desc: [
+      'Tief und erdend. Handgehämmerte Bronze mit langem, langsam wogendem Nachklang.',
+      'Warm und fließend, mit sanfter Schwebung zwischen den Obertönen.',
+      'Hell und kraftvoll. Eine gute Schale, um eine Sitzung zu beginnen.',
+      'Rund und offen. Die Obertöne singen lange leise nach.',
+      'Singend und leicht, mit lebhafter Schwebung.',
+      'Fein und konzentriert. Schön für Meditation und Fokus.',
+      'Die kleinste der Reihe: klar und schwebend.',
+      'Fast reiner Ton aus sandgestrahltem Quarz. Am schönsten, wenn sie singt.',
+      'Kleine, tiefe Tempelschale mit klarem, durchdringendem Klang.',
+    ],
+  },
+  fr: {
+    app: 'Bols chantants', prev: 'Bol précédent (< ou ←)', next: 'Bol suivant (> ou →)', start: 'Cliquez pour ouvrir les bols chantants',
+    strike: 'Frapper', space: 'espace', rub: 'Faire chanter', hush: 'Silence', volume: 'Volume', reverb: 'Réverb',
+    keys: KEYS('ou', 'changer', 'choisir', 'cliquez près du bord pour un son plus clair'), donate: '☕ Offrez-moi un café', more: 'Autres langues',
+    type: { large: 'Grand bol tibétain', tibetan: 'Bol tibétain', crystal: 'Bol en cristal', rin: 'Rin japonais' },
+    chakra: { root: 'Racine', sacral: 'Sacré', solar: 'Plexus solaire', heart: 'Cœur', throat: 'Gorge', third: 'Troisième œil', crown: 'Couronne', quartz: 'Quartz', temple: 'Cloche de temple' },
+    desc: [
+      'Profond et ancrant. Bronze martelé à la main, avec une longue résonance ondulante.',
+      'Chaud et fluide, avec un doux battement entre les harmoniques.',
+      'Clair et puissant. Un bon bol pour ouvrir une séance.',
+      'Rond et ouvert. Les harmoniques chantent doucement très longtemps.',
+      'Chantant et léger, avec une vibration vive.',
+      'Fin et concentré. Idéal pour la méditation et la concentration.',
+      'Le plus petit de la série : clair et aérien.',
+      'Un son presque pur de quartz dépoli. À faire chanter avant tout.',
+      'Petit bol de temple profond, au son clair et pénétrant.',
+    ],
+  },
+  es: {
+    app: 'Cuencos tibetanos', prev: 'Cuenco anterior (< o ←)', next: 'Cuenco siguiente (> o →)', start: 'Haz clic para abrir los cuencos',
+    strike: 'Golpear', space: 'espacio', rub: 'Hacer cantar', hush: 'Silencio', volume: 'Volumen', reverb: 'Reverb',
+    keys: KEYS('o', 'cambiar', 'elegir', 'haz clic cerca del borde para un sonido más brillante'), donate: '☕ Invítame a un café', more: 'Más idiomas',
+    type: { large: 'Gran cuenco tibetano', tibetan: 'Cuenco tibetano', crystal: 'Cuenco de cristal', rin: 'Rin japonés' },
+    chakra: { root: 'Raíz', sacral: 'Sacro', solar: 'Plexo solar', heart: 'Corazón', throat: 'Garganta', third: 'Tercer ojo', crown: 'Corona', quartz: 'Cuarzo', temple: 'Campana de templo' },
+    desc: [
+      'Profundo y enraizante. Bronce martillado a mano con una resonancia larga y ondulante.',
+      'Cálido y fluido, con un suave batido entre los armónicos.',
+      'Brillante y potente. Un buen cuenco para abrir una sesión.',
+      'Redondo y abierto. Los armónicos siguen cantando suavemente mucho tiempo.',
+      'Cantarín y ligero, con una vibración viva.',
+      'Fino y concentrado. Ideal para meditar y enfocarse.',
+      'El más pequeño de la serie: claro y flotante.',
+      'Un tono casi puro de cuarzo esmerilado. Déjalo cantar.',
+      'Pequeño cuenco de templo, profundo, de sonido claro y penetrante.',
+    ],
+  },
+};
+
+// ---------- Voorkeuren ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('klankschalen.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('klankschalen.' + k, JSON.stringify(v)); } catch {} },
+};
+
+// ---------- Audio ----------
+let ctx, bus, master, wet, noiseBuf;
+const voices = [];          // aangeslagen klanken, oudste eerst
+let rub = null;             // schaal die nu zingt
+
+function initAudio() {
+  if (ctx) return;
+  ctx = new AudioContext();
+  master = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -10; comp.ratio.value = 4;
+  master.connect(comp).connect(ctx.destination);
+  bus = ctx.createGain();
+  const dry = ctx.createGain(); dry.gain.value = .8;
+  bus.connect(dry).connect(master);
+  const conv = ctx.createConvolver(); conv.buffer = impulse(4.5);
+  wet = ctx.createGain();
+  bus.connect(conv).connect(wet).connect(master);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  applyMix();
+}
+
+// Synthetische zaalgalm: stereo ruis die exponentieel uitsterft
+function impulse(sec) {
+  const len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+  }
+  return buf;
+}
+
+function applyMix() {
+  if (!ctx) return;
+  master.gain.setTargetAtTime(+vol.value * .9, ctx.currentTime, .05);
+  wet.gain.setTargetAtTime(+verb.value * 1.1, ctx.currentTime, .05);
+}
+
+// Twee licht verstemde sinussen per boventoon geven de typische zweving van een schaal
+function partialPair(b, ratio, amp, out, nodes) {
+  const f = b.f * ratio, spread = b.beat * Math.sqrt(ratio) / 2;
+  for (const d of [-spread, spread]) {
+    if (f + d > ctx.sampleRate / 2.2) continue;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = f + d; g.gain.value = amp / 2;
+    o.connect(g).connect(out); o.start(); nodes.push(o);
+  }
+}
+
+function strike(i, brightness = .6, force = 1) {
+  initAudio();
+  const b = BOWLS[i], t = ctx.currentTime, nodes = [];
+  const out = ctx.createGain(); out.connect(bus);
+  b.partials.forEach(([ratio, amp, df], k) => {
+    const env = ctx.createGain(), a = amp * force * .32 * (k ? .35 + brightness * 1.3 : 1);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(a, t + .004 + k * .002);
+    env.gain.setTargetAtTime(0, t + .01, (b.decay * df) / 5);
+    env.connect(out);
+    partialPair(b, ratio, 1, env, nodes);
+  });
+  // Tik van de klopper
+  const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+  n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 1800 + brightness * 3000; bp.Q.value = 1.2;
+  ng.gain.setValueAtTime(.12 * force * (.4 + brightness), t); ng.gain.exponentialRampToValueAtTime(.0001, t + .05);
+  n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + .06);
+  const end = t + b.decay * 1.1;
+  nodes.forEach(o => o.stop(end));
+  voices.push({ out, nodes, end });
+  // Maximaal 8 klanken tegelijk: de oudste vervaagt snel
+  while (voices.length > 8) fadeVoice(voices.shift(), .4);
+  energy[i] = Math.min(1.25, energy[i] + force * .9);
+}
+
+function fadeVoice(v, tc) {
+  const t = ctx.currentTime;
+  v.out.gain.cancelScheduledValues(t);
+  v.out.gain.setTargetAtTime(0, t, tc);
+  v.nodes.forEach(o => { try { o.stop(t + tc * 6); } catch {} });
+}
+
+function startRub(i) {
+  initAudio();
+  stopRub();
+  const b = BOWLS[i], t = ctx.currentTime, nodes = [];
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(.3, t, 1.8);
+  // De stok rond de rand laat het volume zachtjes op en neer gaan
+  const am = ctx.createGain(); am.gain.value = .8;
+  const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+  lfo.frequency.value = .7; lfoG.gain.value = .2; lfo.connect(lfoG).connect(am.gain); lfo.start(); nodes.push(lfo);
+  am.connect(g).connect(bus);
+  const mix = b.crystal ? [[0, 1], [1, .08]] : [[0, 1], [1, .3], [2, .06]];
+  mix.forEach(([k, a]) => partialPair(b, b.partials[k][0], a, am, nodes));
+  // Zacht schuren van hout op metaal
+  const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+  n.buffer = noiseBuf; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = b.f * 2; bp.Q.value = 3; ng.gain.value = .025;
+  n.connect(bp).connect(ng).connect(am); n.start(); nodes.push(n);
+  rub = { i, g, nodes };
+  rubBtn.classList.add('on');
+}
+
+function stopRub() {
+  if (!rub) return;
+  const b = BOWLS[rub.i], t = ctx.currentTime;
+  rub.g.gain.cancelScheduledValues(t);
+  rub.g.gain.setValueAtTime(rub.g.gain.value, t);
+  rub.g.gain.setTargetAtTime(0, t, b.decay / 8);
+  rub.nodes.forEach(o => o.stop(t + b.decay));
+  rub = null;
+  rubBtn.classList.remove('on');
+}
+
+function hush() {
+  if (!ctx) return;
+  stopRub();
+  while (voices.length) fadeVoice(voices.shift(), .6);
+  for (let k = 0; k < energy.length; k++) energy[k] = Math.min(energy[k], .3);
+}
+
+// ---------- Navigatie ----------
+const N = BOWLS.length;
+const mod = (k) => ((k % N) + N) % N;
+let target = store.get('bowl', 0);          // onbegrensde index, zodat de carrousel rond kan draaien
+let pos = target;
+const energy = new Array(N).fill(0);
+
+function go(step) {
+  if (rub) stopRub();
+  target += step;
+  showInfo();
+}
+function jump(i) {
+  const d = mod(i - target);
+  go(d > N / 2 ? d - N : d);
+}
+function current() { return mod(target); }
+
+function showInfo() {
+  const i = current(), b = BOWLS[i], t = LANGS[lang];
+  nameEl.textContent = t.type[b.type];
+  metaEl.textContent = `${b.note} · ${b.f.toFixed(1)} Hz · ${t.chakra[b.chakra]}`;
+  descEl.textContent = t.desc[i];
+  [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === i));
+  store.set('bowl', i);
+}
+
+// Eerste keer: taal van de browser als we die hebben, anders Engels
+let lang = store.get('lang', null);
+if (!LANGS[lang]) lang = (navigator.languages || [navigator.language]).map(l => (l || '').slice(0, 2)).find(l => LANGS[l]) || 'en';
+
+function applyLang() {
+  const t = LANGS[lang];
+  document.documentElement.lang = lang;
+  document.title = t.app;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    if (el.dataset.t === 'keys') el.innerHTML = t.keys; else el.textContent = t[el.dataset.t];
+  });
+  document.getElementById('prev').title = t.prev;
+  document.getElementById('next').title = t.next;
+  document.querySelector('#lang optgroup').label = t.more;
+  [...dotsEl.children].forEach((d, k) => { d.title = `${k + 1}. ${t.type[BOWLS[k].type]} (${BOWLS[k].note})`; });
+  langEl.value = lang;
+  showInfo();
+}
+
+// ---------- Tekenen ----------
+const cv = document.getElementById('cv'), g2 = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, layout = null;
+
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+}
+
+function drawBowl(b, cx, cy, R, e, time, alpha, rubbing) {
+  const ry = R * .27, depth = R * b.depth;
+  g2.save();
+  g2.globalAlpha = alpha;
+  cx += Math.sin(time * 70) * e * .8;
+
+  // Gloed
+  if (e > .01) {
+    const gl = g2.createRadialGradient(cx, cy + depth * .3, R * .2, cx, cy + depth * .3, R * 2);
+    gl.addColorStop(0, `rgba(255,210,140,${.22 * Math.min(1, e)})`); gl.addColorStop(1, 'rgba(255,210,140,0)');
+    g2.fillStyle = gl; g2.fillRect(cx - R * 2.2, cy - R * 2, R * 4.4, R * 4.4);
+  }
+  // Schaduw en kussen
+  const by = cy + depth;
+  g2.fillStyle = 'rgba(0,0,0,.45)';
+  g2.beginPath(); g2.ellipse(cx, by + R * .2, R * .95, R * .16, 0, 0, Math.PI * 2); g2.fill();
+  const cg = g2.createRadialGradient(cx - R * .2, by - R * .05, R * .1, cx, by + R * .05, R * .8);
+  cg.addColorStop(0, shade(b.cushion, 1.35)); cg.addColorStop(1, shade(b.cushion, .55));
+  g2.fillStyle = cg;
+  g2.beginPath(); g2.ellipse(cx, by + R * .06, R * .78, R * .2, 0, 0, Math.PI * 2); g2.fill();
+
+  // Stok achter de schaal
+  const ang = time * Math.PI * 2 * .7;
+  if (rubbing && Math.sin(ang) < 0) drawStick(cx, cy, R, ry, ang);
+
+  // Lichaam
+  const bg = g2.createLinearGradient(cx - R, 0, cx + R, 0);
+  bg.addColorStop(0, b.metal[0]); bg.addColorStop(.3, b.metal[2]); bg.addColorStop(.5, b.metal[1]);
+  bg.addColorStop(.85, b.metal[0]); bg.addColorStop(1, shade(b.metal[0], .7));
+  g2.fillStyle = bg;
+  g2.beginPath();
+  g2.moveTo(cx - R, cy);
+  g2.bezierCurveTo(cx - R, cy + depth * .7, cx - R * .55, cy + depth, cx, cy + depth);
+  g2.bezierCurveTo(cx + R * .55, cy + depth, cx + R, cy + depth * .7, cx + R, cy);
+  g2.ellipse(cx, cy, R, ry, 0, 0, Math.PI, true);
+  g2.fill();
+  // Gegraveerde banden
+  if (!b.crystal) {
+    g2.strokeStyle = 'rgba(0,0,0,.28)'; g2.lineWidth = Math.max(1, R * .012);
+    for (const k of [.16, .22]) {
+      const w = R * (1 - k * k * .9);
+      g2.beginPath(); g2.ellipse(cx, cy + depth * k, w, ry * .95, 0, 0, Math.PI); g2.stroke();
+    }
+  }
+  // Binnenkant met trillend oppervlak
+  const ig = g2.createRadialGradient(cx, cy + ry * .3, R * .1, cx, cy, R);
+  ig.addColorStop(0, b.crystal ? '#d6dade' : shade(b.metal[0], .6));
+  ig.addColorStop(.75, b.crystal ? '#f2f4f6' : b.metal[1]);
+  ig.addColorStop(1, b.metal[2]);
+  g2.fillStyle = ig;
+  g2.beginPath(); g2.ellipse(cx, cy, R * .96, ry * .92, 0, 0, Math.PI * 2); g2.fill();
+  if (e > .01) {
+    g2.save();
+    g2.beginPath(); g2.ellipse(cx, cy, R * .94, ry * .9, 0, 0, Math.PI * 2); g2.clip();
+    const rings = 5;
+    for (let k = 0; k < rings; k++) {
+      const p = (time * .45 + k / rings) % 1;
+      g2.strokeStyle = b.crystal ? `rgba(150,170,200,${(1 - p) * Math.min(1, e) * .7})` : `rgba(255,235,190,${(1 - p) * Math.min(1, e) * .55})`;
+      g2.lineWidth = Math.max(1, R * .012);
+      g2.beginPath(); g2.ellipse(cx, cy, R * .94 * p, ry * .9 * p, 0, 0, Math.PI * 2); g2.stroke();
+    }
+    g2.restore();
+  }
+  // Rand
+  g2.strokeStyle = b.metal[2]; g2.lineWidth = Math.max(1.5, R * .025);
+  g2.beginPath(); g2.ellipse(cx, cy, R * .98, ry * .96, 0, 0, Math.PI * 2); g2.stroke();
+  g2.strokeStyle = 'rgba(255,255,255,.35)'; g2.lineWidth = 1;
+  g2.beginPath(); g2.ellipse(cx, cy, R * .98, ry * .96, 0, Math.PI * 1.05, Math.PI * 1.6); g2.stroke();
+
+  if (rubbing && Math.sin(ang) >= 0) drawStick(cx, cy, R, ry, ang);
+  g2.restore();
+}
+
+function drawStick(cx, cy, R, ry, ang) {
+  const x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * ry;
+  const len = R * .85, a = -Math.PI / 2 + Math.cos(ang) * .5;
+  const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+  g2.lineCap = 'round';
+  g2.strokeStyle = '#3d2714'; g2.lineWidth = R * .09;
+  g2.beginPath(); g2.moveTo(x, y); g2.lineTo(x2, y2); g2.stroke();
+  g2.strokeStyle = '#8a5a2f'; g2.lineWidth = R * .06;
+  g2.beginPath(); g2.moveTo(x, y); g2.lineTo(x2, y2); g2.stroke();
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+  return `rgb(${c})`;
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const time = now / 1000;
+  pos += (target - pos) * Math.min(1, dt * 7);
+  if (Math.abs(target - pos) < .001) pos = target;
+  for (let k = 0; k < N; k++) {
+    if (rub && rub.i === k) energy[k] += (.75 - energy[k]) * Math.min(1, dt * .6);
+    else energy[k] *= Math.exp(-dt / (BOWLS[k].decay / 4));
+  }
+
+  g2.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g2.clearRect(0, 0, W, H);
+  const base = Math.min(W * .26, H * .42), spacing = Math.max(base * 2.6, W * .36);
+  const cy = H * .42;
+  const order = [];
+  for (let k = Math.round(pos) - 2; k <= Math.round(pos) + 2; k++) order.push(k);
+  order.sort((a, b) => Math.abs(b - pos) - Math.abs(a - pos)); // dichtstbijzijnde als laatste
+  layout = null;
+  for (const k of order) {
+    const d = k - pos, ad = Math.abs(d);
+    if (ad > 2.2) continue;
+    const i = mod(k), b = BOWLS[i];
+    const scale = 1 - Math.min(ad, 1.5) * .38;
+    const R = base * b.size * scale;
+    const cx = W / 2 + d * spacing;
+    const alpha = Math.max(0, 1 - ad * .62);
+    drawBowl(b, cx, cy - R * .2, R, energy[i], time, alpha, rub && rub.i === i);
+    if (ad < .5) layout = { cx, cy: cy - R * .2, R, depth: R * b.depth };
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- Bediening ----------
+const nameEl = document.getElementById('name'), metaEl = document.getElementById('meta');
+const descEl = document.getElementById('desc'), dotsEl = document.getElementById('dots');
+const vol = document.getElementById('vol'), verb = document.getElementById('verb');
+const rubBtn = document.getElementById('rub'), startEl = document.getElementById('start');
+
+const langEl = document.getElementById('lang');
+BOWLS.forEach((b, k) => {
+  const d = document.createElement('button');
+  d.onclick = () => jump(k);
+  dotsEl.appendChild(d);
+});
+langEl.onchange = () => { lang = langEl.value; store.set('lang', lang); applyLang(); langEl.blur(); };
+vol.value = store.get('vol', .8); verb.value = store.get('verb', .45);
+vol.oninput = () => { applyMix(); store.set('vol', +vol.value); };
+verb.oninput = () => { applyMix(); store.set('verb', +verb.value); };
+
+function unlock() {
+  initAudio();
+  if (ctx.state === 'suspended') ctx.resume();
+  startEl.remove();
+}
+startEl.onclick = unlock;
+
+document.getElementById('prev').onclick = () => go(-1);
+document.getElementById('next').onclick = () => go(1);
+document.getElementById('strike').onclick = () => { unlock(); strike(current()); };
+rubBtn.onclick = () => { unlock(); rub ? stopRub() : startRub(current()); };
+document.getElementById('hush').onclick = hush;
+
+// Klik op de schaal: hoe dichter bij de rand, hoe helderder de klank
+cv.addEventListener('pointerdown', (ev) => {
+  unlock();
+  if (!layout) return;
+  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  const { cx, cy, R, depth } = layout;
+  if (x < cx - R * 1.1 || x > cx + R * 1.1 || y < cy - R * .4 || y > cy + depth * 1.15) return;
+  const edge = Math.min(1, Math.abs(x - cx) / R);
+  strike(current(), .2 + edge * .8);
+});
+
+document.addEventListener('keydown', (ev) => {
+  if ((ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') && ev.key.startsWith('Arrow')) return;
+  const k = ev.key;
+  if (k === 'ArrowLeft' || k === '<' || k === ',') go(-1);
+  else if (k === 'ArrowRight' || k === '>' || k === '.') go(1);
+  else if (k === ' ' || k === 'Enter') { unlock(); if (!ev.repeat) strike(current()); }
+  else if (k === 'w' || k === 'W') { unlock(); rub ? stopRub() : startRub(current()); }
+  else if (k === 's' || k === 'S') hush();
+  else if (/^[1-9]$/.test(k) && +k <= N) jump(+k - 1);
+  else return;
+  ev.preventDefault();
+});
+
+window.addEventListener('resize', resize);
+resize();
+applyLang();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
