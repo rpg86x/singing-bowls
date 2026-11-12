@@ -1,6 +1,6 @@
-# Singing Bowls 1.1
+# Singing Bowls 1.2
 
-A calm, offline singing bowl app for Windows. Browse 9 bowls with `<` and `>`, strike them, or let them sing with a stick circling the rim. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
+A calm, offline singing bowl app for Windows. Browse 9 bowls with `<` and `>`, strike them, or stir them yourself: draw circles around a bowl with your finger or mouse and it starts to sing. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
 
 ![Singing Bowls](logo.png)
 
@@ -19,8 +19,9 @@ A calm, offline singing bowl app for Windows. Browse 9 bowls with `<` and `>`, s
 |-----|--------|
 | `<` `>` / `,` `.` / `←` `→` | Previous / next bowl |
 | `1`–`9` | Jump to a bowl |
-| `Space` or click the bowl | Strike (click near the rim for a brighter tone) |
-| `W` | Let the bowl sing (rim rubbing) |
+| `Space` or tap the bowl | Strike (tap near the rim for a brighter tone) |
+| Draw circles around the bowl | Stir it yourself: about one round per second makes it sing fully, stop moving and it fades |
+| `W` | Let the bowl sing by itself |
 | `S` | Silence |
 
 Volume and reverb sliders are at the bottom of the window. The app remembers your settings.
@@ -46,7 +47,7 @@ If you enjoy the bowls, you can [buy me a coffee ☕](https://urbantechmonk.gumr
 
 ## Nederlands
 
-Een rustige klankschalen-app voor Windows die zonder internet werkt. Met `<` en `>` blader je door 9 schalen. Je kunt ze aanslaan of laten zingen. Alle klanken worden live opgewekt. Start de app door te dubbelklikken op `launch.vbs`. De taal kies je rechtsboven.
+Een rustige klankschalen-app voor Windows die zonder internet werkt. Met `<` en `>` blader je door 9 schalen. Je kunt ze aanslaan of laten zingen. Je kunt ze ook zelf laten zingen door er met je vinger of muis cirkels omheen te trekken. Alle klanken worden live opgewekt. Start de app door te dubbelklikken op `launch.vbs`. De taal kies je rechtsboven.
 
 ## License
 

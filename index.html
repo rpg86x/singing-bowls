@@ -28,7 +28,7 @@
   footer a:hover { text-decoration: underline; }
   header h1 { margin: 0; font-weight: 300; letter-spacing: .3em; font-size: 15px; text-transform: uppercase; color: var(--muted); }
   #stage { position: relative; flex: 1; min-height: 260px; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: none; }
   .nav {
     position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
     width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--line);
@@ -109,7 +109,7 @@
 
 <footer>
   <span class="keys" data-t="keys"></span>
-  <span><a href="https://urbantechmonk.gumroad.com/coffee" target="_blank" rel="noopener" data-t="donate"></a> · <span data-t="app"></span> 1.1</span>
+  <span><a href="https://urbantechmonk.gumroad.com/coffee" target="_blank" rel="noopener" data-t="donate"></a> · <span data-t="app"></span> 1.2</span>
 </footer>
 
 <script>
@@ -145,7 +145,7 @@ const LANGS = {
   en: {
     app: 'Singing Bowls', prev: 'Previous bowl (< or ←)', next: 'Next bowl (> or →)', start: 'Click to open the singing bowls',
     strike: 'Strike', space: 'space', rub: 'Let it sing', hush: 'Silence', volume: 'Volume', reverb: 'Reverb',
-    keys: KEYS('or', 'switch', 'choose', 'click near the rim for a brighter tone'), donate: '☕ Buy me a coffee', more: 'More languages',
+    keys: KEYS('or', 'switch', 'choose', 'tap the bowl to strike it · draw circles around it to make it sing'), donate: '☕ Buy me a coffee', more: 'More languages',
     type: { large: 'Large Tibetan bowl', tibetan: 'Tibetan bowl', crystal: 'Crystal bowl', rin: 'Japanese rin' },
     chakra: { root: 'Root', sacral: 'Sacral', solar: 'Solar plexus', heart: 'Heart', throat: 'Throat', third: 'Third eye', crown: 'Crown', quartz: 'Quartz', temple: 'Temple bell' },
     desc: [
@@ -163,7 +163,7 @@ const LANGS = {
   nl: {
     app: 'Klankschalen', prev: 'Vorige schaal (< of ←)', next: 'Volgende schaal (> of →)', start: 'Klik om de klankschalen te openen',
     strike: 'Aanslaan', space: 'spatie', rub: 'Laten zingen', hush: 'Stilte', volume: 'Volume', reverb: 'Galm',
-    keys: KEYS('of', 'wisselen', 'kiezen', 'klik dicht bij de rand voor een helderdere klank'), donate: '☕ Trakteer me op een koffie', more: 'Meer talen',
+    keys: KEYS('of', 'wisselen', 'kiezen', 'tik op de schaal om aan te slaan · trek er cirkels omheen om haar te laten zingen'), donate: '☕ Trakteer me op een koffie', more: 'Meer talen',
     type: { large: 'Grote Tibetaanse schaal', tibetan: 'Tibetaanse schaal', crystal: 'Kristallen schaal', rin: 'Japanse rin' },
     chakra: { root: 'Wortel', sacral: 'Sacraal', solar: 'Zonnevlecht', heart: 'Hart', throat: 'Keel', third: 'Derde oog', crown: 'Kruin', quartz: 'Kwarts', temple: 'Tempelklok' },
     desc: [
@@ -181,7 +181,7 @@ const LANGS = {
   de: {
     app: 'Klangschalen', prev: 'Vorherige Schale (< oder ←)', next: 'Nächste Schale (> oder →)', start: 'Klicken, um die Klangschalen zu öffnen',
     strike: 'Anschlagen', space: 'Leertaste', rub: 'Singen lassen', hush: 'Stille', volume: 'Lautstärke', reverb: 'Hall',
-    keys: KEYS('oder', 'wechseln', 'wählen', 'nahe am Rand klicken für einen helleren Klang'), donate: '☕ Spendier mir einen Kaffee', more: 'Weitere Sprachen',
+    keys: KEYS('oder', 'wechseln', 'wählen', 'Schale antippen zum Anschlagen · Kreise um sie ziehen, damit sie singt'), donate: '☕ Spendier mir einen Kaffee', more: 'Weitere Sprachen',
     type: { large: 'Große tibetische Klangschale', tibetan: 'Tibetische Klangschale', crystal: 'Kristallklangschale', rin: 'Japanische Rin' },
     chakra: { root: 'Wurzel', sacral: 'Sakral', solar: 'Solarplexus', heart: 'Herz', throat: 'Hals', third: 'Drittes Auge', crown: 'Krone', quartz: 'Quarz', temple: 'Tempelglocke' },
     desc: [
@@ -199,7 +199,7 @@ const LANGS = {
   fr: {
     app: 'Bols chantants', prev: 'Bol précédent (< ou ←)', next: 'Bol suivant (> ou →)', start: 'Cliquez pour ouvrir les bols chantants',
     strike: 'Frapper', space: 'espace', rub: 'Faire chanter', hush: 'Silence', volume: 'Volume', reverb: 'Réverb',
-    keys: KEYS('ou', 'changer', 'choisir', 'cliquez près du bord pour un son plus clair'), donate: '☕ Offrez-moi un café', more: 'Autres langues',
+    keys: KEYS('ou', 'changer', 'choisir', 'touchez le bol pour le frapper · tracez des cercles autour pour le faire chanter'), donate: '☕ Offrez-moi un café', more: 'Autres langues',
     type: { large: 'Grand bol tibétain', tibetan: 'Bol tibétain', crystal: 'Bol en cristal', rin: 'Rin japonais' },
     chakra: { root: 'Racine', sacral: 'Sacré', solar: 'Plexus solaire', heart: 'Cœur', throat: 'Gorge', third: 'Troisième œil', crown: 'Couronne', quartz: 'Quartz', temple: 'Cloche de temple' },
     desc: [
@@ -217,7 +217,7 @@ const LANGS = {
   es: {
     app: 'Cuencos tibetanos', prev: 'Cuenco anterior (< o ←)', next: 'Cuenco siguiente (> o →)', start: 'Haz clic para abrir los cuencos',
     strike: 'Golpear', space: 'espacio', rub: 'Hacer cantar', hush: 'Silencio', volume: 'Volumen', reverb: 'Reverb',
-    keys: KEYS('o', 'cambiar', 'elegir', 'haz clic cerca del borde para un sonido más brillante'), donate: '☕ Invítame a un café', more: 'Más idiomas',
+    keys: KEYS('o', 'cambiar', 'elegir', 'toca el cuenco para golpearlo · dibuja círculos a su alrededor para hacerlo cantar'), donate: '☕ Invítame a un café', more: 'Más idiomas',
     type: { large: 'Gran cuenco tibetano', tibetan: 'Cuenco tibetano', crystal: 'Cuenco de cristal', rin: 'Rin japonés' },
     chakra: { root: 'Raíz', sacral: 'Sacro', solar: 'Plexo solar', heart: 'Corazón', throat: 'Garganta', third: 'Tercer ojo', crown: 'Corona', quartz: 'Cuarzo', temple: 'Campana de templo' },
     desc: [
@@ -323,24 +323,26 @@ function fadeVoice(v, tc) {
   v.nodes.forEach(o => { try { o.stop(t + tc * 6); } catch {} });
 }
 
-function startRub(i) {
+// manual: zelf roeren met vinger of muis; het volume volgt dan de snelheid van de cirkels (zie frame)
+function startRub(i, manual = false) {
   initAudio();
   stopRub();
   const b = BOWLS[i], t = ctx.currentTime, nodes = [];
-  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(.3, t, 1.8);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+  if (!manual) g.gain.setTargetAtTime(.3, t, 1.8);
   // De stok rond de rand laat het volume zachtjes op en neer gaan
   const am = ctx.createGain(); am.gain.value = .8;
   const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
-  lfo.frequency.value = .7; lfoG.gain.value = .2; lfo.connect(lfoG).connect(am.gain); lfo.start(); nodes.push(lfo);
+  lfo.frequency.value = .7; lfoG.gain.value = manual ? .06 : .2; lfo.connect(lfoG).connect(am.gain); lfo.start(); nodes.push(lfo);
   am.connect(g).connect(bus);
   const mix = b.crystal ? [[0, 1], [1, .08]] : [[0, 1], [1, .3], [2, .06]];
   mix.forEach(([k, a]) => partialPair(b, b.partials[k][0], a, am, nodes));
   // Zacht schuren van hout op metaal
   const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
-  n.buffer = noiseBuf; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = b.f * 2; bp.Q.value = 3; ng.gain.value = .025;
+  n.buffer = noiseBuf; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = b.f * 2; bp.Q.value = 3; ng.gain.value = manual ? 0 : .025;
   n.connect(bp).connect(ng).connect(am); n.start(); nodes.push(n);
-  rub = { i, g, nodes };
-  rubBtn.classList.add('on');
+  rub = { i, g, ng, nodes, manual, level: 0, ang: 0 };
+  rubBtn.classList.toggle('on', !manual);
 }
 
 function stopRub() {
@@ -417,7 +419,8 @@ function resize() {
   cv.width = W * DPR; cv.height = H * DPR;
 }
 
-function drawBowl(b, cx, cy, R, e, time, alpha, rubbing) {
+// ang: hoek van de stok op de rand, of null als de schaal niet gewreven wordt
+function drawBowl(b, cx, cy, R, e, time, alpha, ang) {
   const ry = R * .27, depth = R * b.depth;
   g2.save();
   g2.globalAlpha = alpha;
@@ -439,8 +442,7 @@ function drawBowl(b, cx, cy, R, e, time, alpha, rubbing) {
   g2.beginPath(); g2.ellipse(cx, by + R * .06, R * .78, R * .2, 0, 0, Math.PI * 2); g2.fill();
 
   // Stok achter de schaal
-  const ang = time * Math.PI * 2 * .7;
-  if (rubbing && Math.sin(ang) < 0) drawStick(cx, cy, R, ry, ang);
+  if (ang !== null && Math.sin(ang) < 0) drawStick(cx, cy, R, ry, ang);
 
   // Lichaam
   const bg = g2.createLinearGradient(cx - R, 0, cx + R, 0);
@@ -486,7 +488,7 @@ function drawBowl(b, cx, cy, R, e, time, alpha, rubbing) {
   g2.strokeStyle = 'rgba(255,255,255,.35)'; g2.lineWidth = 1;
   g2.beginPath(); g2.ellipse(cx, cy, R * .98, ry * .96, 0, Math.PI * 1.05, Math.PI * 1.6); g2.stroke();
 
-  if (rubbing && Math.sin(ang) >= 0) drawStick(cx, cy, R, ry, ang);
+  if (ang !== null && Math.sin(ang) >= 0) drawStick(cx, cy, R, ry, ang);
   g2.restore();
 }
 
@@ -513,9 +515,20 @@ function frame(now) {
   const time = now / 1000;
   pos += (target - pos) * Math.min(1, dt * 7);
   if (Math.abs(target - pos) < .001) pos = target;
+  // Zelf roeren: rond 1 rondje per seconde zingt de schaal vol; ze bouwt langzaam op en zakt weg als je stilhoudt
+  if (rub && rub.manual && drag) {
+    if (now - drag.lastMove > 60) drag.speed *= Math.exp(-dt * 5);
+    const want = Math.min(1.3, drag.speed / (ROUND * .9));
+    rub.level += (want - rub.level) * Math.min(1, dt * (want > rub.level ? .9 : 2.5));
+    const t = ctx.currentTime;
+    rub.g.gain.setTargetAtTime(rub.level * .32, t, .08);
+    rub.ng.gain.setTargetAtTime(Math.min(1, want) * .035, t, .05);
+  }
   for (let k = 0; k < N; k++) {
-    if (rub && rub.i === k) energy[k] += (.75 - energy[k]) * Math.min(1, dt * .6);
-    else energy[k] *= Math.exp(-dt / (BOWLS[k].decay / 4));
+    if (rub && rub.i === k) {
+      const goal = rub.manual ? rub.level * .9 : .75;
+      energy[k] += (goal - energy[k]) * Math.min(1, dt * (rub.manual ? 2 : .6));
+    } else energy[k] *= Math.exp(-dt / (BOWLS[k].decay / 4));
   }
 
   g2.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -534,7 +547,8 @@ function frame(now) {
     const R = base * b.size * scale;
     const cx = W / 2 + d * spacing;
     const alpha = Math.max(0, 1 - ad * .62);
-    drawBowl(b, cx, cy - R * .2, R, energy[i], time, alpha, rub && rub.i === i);
+    const stick = !rub || rub.i !== i ? null : rub.manual ? rub.ang : time * ROUND * .7;
+    drawBowl(b, cx, cy - R * .2, R, energy[i], time, alpha, stick);
     if (ad < .5) layout = { cx, cy: cy - R * .2, R, depth: R * b.depth };
   }
   requestAnimationFrame(frame);
@@ -570,16 +584,60 @@ document.getElementById('strike').onclick = () => { unlock(); strike(current());
 rubBtn.onclick = () => { unlock(); rub ? stopRub() : startRub(current()); };
 document.getElementById('hush').onclick = hush;
 
-// Klik op de schaal: hoe dichter bij de rand, hoe helderder de klank
+// Tik op de schaal = aanslaan (hoe dichter bij de rand, hoe helderder).
+// Cirkels om de schaal trekken = zelf roeren; na ruim een kwart rondje begint ze te zingen.
+let drag = null;
+const ROUND = Math.PI * 2;
+
+function pointerAt(ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+}
+// Hoek rond het midden van de schaal; y iets uitgerekt zodat een ronde handbeweging gelijkmatig telt
+function angleAt(p) {
+  const { cx, cy, R, depth } = layout;
+  const dx = p.x - cx, dy = (p.y - (cy + depth * .35)) / .7;
+  return Math.hypot(dx, dy) < R * .15 ? null : Math.atan2(dy, dx);
+}
+
 cv.addEventListener('pointerdown', (ev) => {
   unlock();
   if (!layout) return;
-  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
-  const { cx, cy, R, depth } = layout;
-  if (x < cx - R * 1.1 || x > cx + R * 1.1 || y < cy - R * .4 || y > cy + depth * 1.15) return;
-  const edge = Math.min(1, Math.abs(x - cx) / R);
-  strike(current(), .2 + edge * .8);
+  try { cv.setPointerCapture(ev.pointerId); } catch {}
+  const p = pointerAt(ev);
+  drag = { start: p, t0: performance.now(), moved: 0, last: p, lastA: angleAt(p), lastT: performance.now(), turned: 0, speed: 0, lastMove: 0 };
 });
+
+cv.addEventListener('pointermove', (ev) => {
+  if (!drag || !layout) return;
+  const p = pointerAt(ev), now = performance.now();
+  drag.moved += Math.hypot(p.x - drag.last.x, p.y - drag.last.y);
+  drag.last = p;
+  const a = angleAt(p);
+  if (a === null || drag.lastA === null) { drag.lastA = a; drag.lastT = now; return; }
+  let d = a - drag.lastA;
+  if (d > Math.PI) d -= ROUND; else if (d < -Math.PI) d += ROUND;
+  const dt = Math.max(.008, (now - drag.lastT) / 1000);
+  drag.speed += (Math.abs(d) / dt - drag.speed) * .25;   // rad/s, afgevlakt
+  drag.turned += Math.abs(d);
+  drag.lastA = a; drag.lastT = now; drag.lastMove = now;
+  if (drag.turned > 1.7 && !(rub && rub.manual && rub.i === current())) startRub(current(), true);
+  if (rub && rub.manual) rub.ang = a;
+});
+
+function endDrag(ev) {
+  if (!drag) return;
+  if (rub && rub.manual) stopRub();
+  else if (layout && drag.moved < 10 && performance.now() - drag.t0 < 400) {
+    const { x, y } = drag.start, { cx, cy, R, depth } = layout;
+    if (x > cx - R * 1.1 && x < cx + R * 1.1 && y > cy - R * .4 && y < cy + depth * 1.15) {
+      strike(current(), .2 + Math.min(1, Math.abs(x - cx) / R) * .8);
+    }
+  }
+  drag = null;
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
 
 document.addEventListener('keydown', (ev) => {
   if ((ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') && ev.key.startsWith('Arrow')) return;
