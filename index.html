@@ -109,7 +109,7 @@
 
 <footer>
   <span class="keys" data-t="keys"></span>
-  <span><a href="https://urbantechmonk.gumroad.com/coffee" target="_blank" rel="noopener" data-t="donate"></a> · <span data-t="app"></span> 1.2</span>
+  <span><a href="https://urbantechmonk.gumroad.com/coffee" target="_blank" rel="noopener" data-t="donate"></a> · <span data-t="app"></span> 1.3</span>
 </footer>
 
 <script>
@@ -118,119 +118,153 @@
 const TIBETAN = [[1, 1, 1], [2.76, .5, .55], [5.4, .25, .3], [8.9, .12, .18], [13.3, .05, .1]];
 const tib = (s) => TIBETAN.map(([r, a, d], i) => [i ? r * s : 1, a, d]);
 const BOWLS = [
-  { type: 'large', note: 'C3', f: 130.81, chakra: 'root', decay: 32, beat: .7, size: 1.12, depth: .8,
+  { id: 'jambati', type: 'jambati', note: 'G2', f: 98.0, chakra: 'earth', decay: 45, beat: .45, size: 1.22, depth: .62,
+    partials: [[1, 1, 1], [2.68, .65, .6], [5.0, .3, .35], [8.2, .15, .2], [12.0, .06, .12]], metal: ['#3d2410', '#94622e', '#e3b673'], cushion: '#5a3a1a' },
+  { id: 'c3', type: 'large', note: 'C3', f: 130.81, chakra: 'root', decay: 32, beat: .7, size: 1.12, depth: .8,
     partials: tib(1.0), metal: ['#4a2c14', '#a8743a', '#f0c987'], cushion: '#7a1f1f' },
-  { type: 'tibetan', note: 'D3', f: 146.83, chakra: 'sacral', decay: 28, beat: 1.1, size: 1.05, depth: .78,
+  { id: 'om', type: 'om', note: 'C♯3', f: 136.1, chakra: 'om', decay: 32, beat: .8, size: 1.1, depth: .78,
+    partials: tib(1.0), metal: ['#4a2d15', '#ad7a3e', '#f2cb8a'], cushion: '#a8650f' },
+  { id: 'd3', type: 'tibetan', note: 'D3', f: 146.83, chakra: 'sacral', decay: 28, beat: 1.1, size: 1.05, depth: .78,
     partials: tib(.99), metal: ['#4d2a12', '#b0783a', '#f4cf8f'], cushion: '#b5531c' },
-  { type: 'tibetan', note: 'E3', f: 164.81, chakra: 'solar', decay: 26, beat: 1.4, size: 1.0, depth: .76,
+  { id: 'e3', type: 'tibetan', note: 'E3', f: 164.81, chakra: 'solar', decay: 26, beat: 1.4, size: 1.0, depth: .76,
     partials: tib(1.02), metal: ['#51331a', '#b98a45', '#f7dc9c'], cushion: '#c49a1a' },
-  { type: 'tibetan', note: 'F3', f: 174.61, chakra: 'heart', decay: 25, beat: .9, size: .97, depth: .74,
+  { id: 'f3', type: 'tibetan', note: 'F3', f: 174.61, chakra: 'heart', decay: 25, beat: .9, size: .97, depth: .74,
     partials: tib(.98), metal: ['#47311b', '#a98448', '#ecd39d'], cushion: '#2f6b3a' },
-  { type: 'tibetan', note: 'G3', f: 196.0, chakra: 'throat', decay: 23, beat: 1.8, size: .93, depth: .72,
+  { id: 'g3', type: 'tibetan', note: 'G3', f: 196.0, chakra: 'throat', decay: 23, beat: 1.8, size: .93, depth: .72,
     partials: tib(1.01), metal: ['#4b2e17', '#b07c40', '#f2cd8e'], cushion: '#2a5d8a' },
-  { type: 'tibetan', note: 'A3', f: 220.0, chakra: 'third', decay: 21, beat: 1.2, size: .88, depth: .7,
+  { id: 'a3', type: 'tibetan', note: 'A3', f: 220.0, chakra: 'third', decay: 21, beat: 1.2, size: .88, depth: .7,
     partials: tib(1.03), metal: ['#45301d', '#a6854f', '#e9d6a6'], cushion: '#3b3486' },
-  { type: 'tibetan', note: 'B3', f: 246.94, chakra: 'crown', decay: 19, beat: 2.2, size: .84, depth: .68,
+  { id: 'b3', type: 'tibetan', note: 'B3', f: 246.94, chakra: 'crown', decay: 19, beat: 2.2, size: .84, depth: .68,
     partials: tib(.995), metal: ['#4a2f1a', '#b38448', '#f4d79e'], cushion: '#6b2f7d' },
-  { type: 'crystal', note: 'C4', f: 261.63, chakra: 'quartz', decay: 40, beat: .5, size: 1.08, depth: .9, crystal: true,
+  { id: 'mani', type: 'mani', note: 'A4', f: 440.0, chakra: 'clarity', decay: 15, beat: 2.4, size: .74, depth: .7,
+    partials: tib(1.02), metal: ['#5a3a1e', '#c4924e', '#fbe2a8'], cushion: '#b9a27a' },
+  { id: 'crystal', type: 'crystal', note: 'C4', f: 261.63, chakra: 'quartz', decay: 40, beat: .5, size: 1.08, depth: .9, crystal: true,
     partials: [[1, 1, 1], [2.92, .1, .5], [5.8, .03, .25], [9.6, .01, .15]], metal: ['#a9aeb5', '#e4e7ea', '#ffffff'], cushion: '#3a3a40' },
-  { type: 'rin', note: 'E5', f: 659.26, chakra: 'temple', decay: 13, beat: 2.6, size: .7, depth: 1.0,
+  { id: 'rose', type: 'rose', note: 'A3', f: 216.0, chakra: 'a432', decay: 42, beat: .4, size: 1.0, depth: .9, crystal: true,
+    partials: [[1, 1, 1], [2.92, .1, .5], [5.8, .03, .25], [9.6, .01, .15]], metal: ['#bf9aa0', '#efd8db', '#fff6f7'], cushion: '#4a3a3e' },
+  { id: 'keisu', type: 'keisu', note: 'F♯3', f: 185.0, chakra: 'zen', decay: 30, beat: 1.0, size: 1.05, depth: .95,
+    partials: [[1, 1, 1], [2.7, .6, .6], [5.1, .35, .4], [8.0, .2, .25], [11.6, .1, .15]], metal: ['#1c130d', '#4a3424', '#b8925a'], cushion: '#5e1620' },
+  { id: 'rin', type: 'rin', note: 'E5', f: 659.26, chakra: 'temple', decay: 13, beat: 2.6, size: .7, depth: 1.0,
     partials: [[1, 1, 1], [2.65, .7, .6], [4.9, .45, .4], [7.6, .28, .25], [10.9, .14, .15]], metal: ['#2a1a10', '#6e4a2a', '#c99a62'], cushion: '#9c1c2a' },
 ];
 
 // ---------- Talen ----------
-// desc staat in dezelfde volgorde als BOWLS
-const KEYS = (or, sw, ch, rim) => `<kbd>&lt;</kbd> <kbd>&gt;</kbd> ${or} <kbd>←</kbd> <kbd>→</kbd> ${sw} · <kbd>1</kbd>–<kbd>9</kbd> ${ch} · ${rim}`;
+const KEYS = (or, sw, ch, rim) => `<kbd>&lt;</kbd> <kbd>&gt;</kbd> ${or} <kbd>←</kbd> <kbd>→</kbd> ${sw} · <kbd>1</kbd>–<kbd>${BOWLS.length}</kbd> ${ch} · ${rim}`;
 const LANGS = {
   en: {
     app: 'Singing Bowls', prev: 'Previous bowl (< or ←)', next: 'Next bowl (> or →)', start: 'Click to open the singing bowls',
     strike: 'Strike', space: 'space', rub: 'Let it sing', hush: 'Silence', volume: 'Volume', reverb: 'Reverb',
     keys: KEYS('or', 'switch', 'choose', 'tap the bowl to strike it · draw circles around it to make it sing'), donate: '☕ Buy me a coffee', more: 'More languages',
-    type: { large: 'Large Tibetan bowl', tibetan: 'Tibetan bowl', crystal: 'Crystal bowl', rin: 'Japanese rin' },
-    chakra: { root: 'Root', sacral: 'Sacral', solar: 'Solar plexus', heart: 'Heart', throat: 'Throat', third: 'Third eye', crown: 'Crown', quartz: 'Quartz', temple: 'Temple bell' },
-    desc: [
-      'Deep and grounding. Hand-hammered bronze with a long, slowly undulating resonance.',
-      'Warm and flowing, with a gentle beating between the overtones.',
-      'Bright and powerful. A good bowl to open a session with.',
-      'Round and open. The overtones keep singing softly for a long time.',
-      'Singing and light, with a lively shimmer.',
-      'Fine and focused. Lovely for meditation and concentration.',
-      'The smallest of the series: clear and floating.',
-      'An almost pure tone of frosted quartz. Best when you let it sing.',
-      'Small, deep temple bowl with a clear, penetrating sound.',
-    ],
+    type: { large: 'Large Tibetan bowl', tibetan: 'Tibetan bowl', crystal: 'Crystal bowl', rin: 'Japanese rin', jambati: 'Jambati bowl', om: 'Om bowl', mani: 'Mani bowl', rose: 'Rose quartz bowl', keisu: 'Japanese keisu' },
+    chakra: { root: 'Root', sacral: 'Sacral', solar: 'Solar plexus', heart: 'Heart', throat: 'Throat', third: 'Third eye', crown: 'Crown', quartz: 'Quartz', temple: 'Temple bell', earth: 'Earth', om: 'Om', clarity: 'Clarity', a432: 'A = 432 Hz', zen: 'Zen' },
+    desc: {
+      c3: 'Deep and grounding. Hand-hammered bronze with a long, slowly undulating resonance.',
+      d3: 'Warm and flowing, with a gentle beating between the overtones.',
+      e3: 'Bright and powerful. A good bowl to open a session with.',
+      f3: 'Round and open. The overtones keep singing softly for a long time.',
+      g3: 'Singing and light, with a lively shimmer.',
+      a3: 'Fine and focused. Lovely for meditation and concentration.',
+      b3: 'The smallest of the series: clear and floating.',
+      crystal: 'An almost pure tone of frosted quartz. Best when you let it sing.',
+      rin: 'Small, deep temple bowl with a clear, penetrating sound.',
+      jambati: 'The giant of the set. A wide, heavy bowl with a deep hum you feel more than hear.',
+      om: 'Tuned to 136.1 Hz, the "Om" tone of the earth year. Calm and centring.',
+      mani: 'A small, bright Nepalese bowl. Quick to speak, with a sparkling shimmer.',
+      rose: 'Rose quartz bowl tuned to A = 432 Hz. Soft, warm and very long.',
+      keisu: 'Large, dark temple bowl from Zen temples. Solemn and deep, with a clear core.',
+    },
   },
   nl: {
     app: 'Klankschalen', prev: 'Vorige schaal (< of ←)', next: 'Volgende schaal (> of →)', start: 'Klik om de klankschalen te openen',
     strike: 'Aanslaan', space: 'spatie', rub: 'Laten zingen', hush: 'Stilte', volume: 'Volume', reverb: 'Galm',
     keys: KEYS('of', 'wisselen', 'kiezen', 'tik op de schaal om aan te slaan · trek er cirkels omheen om haar te laten zingen'), donate: '☕ Trakteer me op een koffie', more: 'Meer talen',
-    type: { large: 'Grote Tibetaanse schaal', tibetan: 'Tibetaanse schaal', crystal: 'Kristallen schaal', rin: 'Japanse rin' },
-    chakra: { root: 'Wortel', sacral: 'Sacraal', solar: 'Zonnevlecht', heart: 'Hart', throat: 'Keel', third: 'Derde oog', crown: 'Kruin', quartz: 'Kwarts', temple: 'Tempelklok' },
-    desc: [
-      'Diep en aardend. Handgehamerd brons met een lange, langzaam golvende nagalm.',
-      'Warm en vloeiend, met een zachte zweving tussen de boventonen.',
-      'Helder en krachtig. Een goede schaal om een sessie mee te openen.',
-      'Rond en open. De boventonen blijven lang zacht doorzingen.',
-      'Zingend en licht, met een levendige zweving.',
-      'Fijn en geconcentreerd. Mooi voor meditatie en focus.',
-      'De kleinste uit de reeks: helder en zwevend.',
-      'Bijna zuivere toon van gezandstraald kwarts. Laat haar vooral zingen.',
-      'Kleine, diepe tempelschaal met een heldere, doordringende klank.',
-    ],
+    type: { large: 'Grote Tibetaanse schaal', tibetan: 'Tibetaanse schaal', crystal: 'Kristallen schaal', rin: 'Japanse rin', jambati: 'Jambati-schaal', om: 'Om-schaal', mani: 'Mani-schaal', rose: 'Rozenkwarts schaal', keisu: 'Japanse keisu' },
+    chakra: { root: 'Wortel', sacral: 'Sacraal', solar: 'Zonnevlecht', heart: 'Hart', throat: 'Keel', third: 'Derde oog', crown: 'Kruin', quartz: 'Kwarts', temple: 'Tempelklok', earth: 'Aarde', om: 'Om', clarity: 'Helderheid', a432: 'A = 432 Hz', zen: 'Zen' },
+    desc: {
+      c3: 'Diep en aardend. Handgehamerd brons met een lange, langzaam golvende nagalm.',
+      d3: 'Warm en vloeiend, met een zachte zweving tussen de boventonen.',
+      e3: 'Helder en krachtig. Een goede schaal om een sessie mee te openen.',
+      f3: 'Rond en open. De boventonen blijven lang zacht doorzingen.',
+      g3: 'Zingend en licht, met een levendige zweving.',
+      a3: 'Fijn en geconcentreerd. Mooi voor meditatie en focus.',
+      b3: 'De kleinste uit de reeks: helder en zwevend.',
+      crystal: 'Bijna zuivere toon van gezandstraald kwarts. Laat haar vooral zingen.',
+      rin: 'Kleine, diepe tempelschaal met een heldere, doordringende klank.',
+      jambati: 'De reus van de set. Een brede, zware schaal met een diepe brom die je meer voelt dan hoort.',
+      om: 'Gestemd op 136,1 Hz, de "Om"-toon van het aardjaar. Rustig en centrerend.',
+      mani: 'Een kleine, heldere Nepalese schaal. Spreekt snel aan, met een sprankelende zweving.',
+      rose: 'Schaal van rozenkwarts, gestemd op A = 432 Hz. Zacht, warm en heel lang.',
+      keisu: 'Grote, donkere tempelschaal uit zentempels. Plechtig en diep, met een heldere kern.',
+    },
   },
   de: {
     app: 'Klangschalen', prev: 'Vorherige Schale (< oder ←)', next: 'Nächste Schale (> oder →)', start: 'Klicken, um die Klangschalen zu öffnen',
     strike: 'Anschlagen', space: 'Leertaste', rub: 'Singen lassen', hush: 'Stille', volume: 'Lautstärke', reverb: 'Hall',
     keys: KEYS('oder', 'wechseln', 'wählen', 'Schale antippen zum Anschlagen · Kreise um sie ziehen, damit sie singt'), donate: '☕ Spendier mir einen Kaffee', more: 'Weitere Sprachen',
-    type: { large: 'Große tibetische Klangschale', tibetan: 'Tibetische Klangschale', crystal: 'Kristallklangschale', rin: 'Japanische Rin' },
-    chakra: { root: 'Wurzel', sacral: 'Sakral', solar: 'Solarplexus', heart: 'Herz', throat: 'Hals', third: 'Drittes Auge', crown: 'Krone', quartz: 'Quarz', temple: 'Tempelglocke' },
-    desc: [
-      'Tief und erdend. Handgehämmerte Bronze mit langem, langsam wogendem Nachklang.',
-      'Warm und fließend, mit sanfter Schwebung zwischen den Obertönen.',
-      'Hell und kraftvoll. Eine gute Schale, um eine Sitzung zu beginnen.',
-      'Rund und offen. Die Obertöne singen lange leise nach.',
-      'Singend und leicht, mit lebhafter Schwebung.',
-      'Fein und konzentriert. Schön für Meditation und Fokus.',
-      'Die kleinste der Reihe: klar und schwebend.',
-      'Fast reiner Ton aus sandgestrahltem Quarz. Am schönsten, wenn sie singt.',
-      'Kleine, tiefe Tempelschale mit klarem, durchdringendem Klang.',
-    ],
+    type: { large: 'Große tibetische Klangschale', tibetan: 'Tibetische Klangschale', crystal: 'Kristallklangschale', rin: 'Japanische Rin', jambati: 'Jambati-Klangschale', om: 'Om-Klangschale', mani: 'Mani-Klangschale', rose: 'Rosenquarz-Klangschale', keisu: 'Japanische Keisu' },
+    chakra: { root: 'Wurzel', sacral: 'Sakral', solar: 'Solarplexus', heart: 'Herz', throat: 'Hals', third: 'Drittes Auge', crown: 'Krone', quartz: 'Quarz', temple: 'Tempelglocke', earth: 'Erde', om: 'Om', clarity: 'Klarheit', a432: 'A = 432 Hz', zen: 'Zen' },
+    desc: {
+      c3: 'Tief und erdend. Handgehämmerte Bronze mit langem, langsam wogendem Nachklang.',
+      d3: 'Warm und fließend, mit sanfter Schwebung zwischen den Obertönen.',
+      e3: 'Hell und kraftvoll. Eine gute Schale, um eine Sitzung zu beginnen.',
+      f3: 'Rund und offen. Die Obertöne singen lange leise nach.',
+      g3: 'Singend und leicht, mit lebhafter Schwebung.',
+      a3: 'Fein und konzentriert. Schön für Meditation und Fokus.',
+      b3: 'Die kleinste der Reihe: klar und schwebend.',
+      crystal: 'Fast reiner Ton aus sandgestrahltem Quarz. Am schönsten, wenn sie singt.',
+      rin: 'Kleine, tiefe Tempelschale mit klarem, durchdringendem Klang.',
+      jambati: 'Der Riese des Sets. Eine breite, schwere Schale mit tiefem Brummen, das man mehr spürt als hört.',
+      om: 'Gestimmt auf 136,1 Hz, den „Om“-Ton des Erdjahres. Ruhig und zentrierend.',
+      mani: 'Eine kleine, helle nepalesische Schale. Spricht schnell an, mit funkelnder Schwebung.',
+      rose: 'Rosenquarz-Schale, gestimmt auf A = 432 Hz. Weich, warm und sehr lang.',
+      keisu: 'Große, dunkle Tempelschale aus Zen-Tempeln. Feierlich und tief, mit klarem Kern.',
+    },
   },
   fr: {
     app: 'Bols chantants', prev: 'Bol précédent (< ou ←)', next: 'Bol suivant (> ou →)', start: 'Cliquez pour ouvrir les bols chantants',
     strike: 'Frapper', space: 'espace', rub: 'Faire chanter', hush: 'Silence', volume: 'Volume', reverb: 'Réverb',
     keys: KEYS('ou', 'changer', 'choisir', 'touchez le bol pour le frapper · tracez des cercles autour pour le faire chanter'), donate: '☕ Offrez-moi un café', more: 'Autres langues',
-    type: { large: 'Grand bol tibétain', tibetan: 'Bol tibétain', crystal: 'Bol en cristal', rin: 'Rin japonais' },
-    chakra: { root: 'Racine', sacral: 'Sacré', solar: 'Plexus solaire', heart: 'Cœur', throat: 'Gorge', third: 'Troisième œil', crown: 'Couronne', quartz: 'Quartz', temple: 'Cloche de temple' },
-    desc: [
-      'Profond et ancrant. Bronze martelé à la main, avec une longue résonance ondulante.',
-      'Chaud et fluide, avec un doux battement entre les harmoniques.',
-      'Clair et puissant. Un bon bol pour ouvrir une séance.',
-      'Rond et ouvert. Les harmoniques chantent doucement très longtemps.',
-      'Chantant et léger, avec une vibration vive.',
-      'Fin et concentré. Idéal pour la méditation et la concentration.',
-      'Le plus petit de la série : clair et aérien.',
-      'Un son presque pur de quartz dépoli. À faire chanter avant tout.',
-      'Petit bol de temple profond, au son clair et pénétrant.',
-    ],
+    type: { large: 'Grand bol tibétain', tibetan: 'Bol tibétain', crystal: 'Bol en cristal', rin: 'Rin japonais', jambati: 'Bol Jambati', om: 'Bol Om', mani: 'Bol Mani', rose: 'Bol en quartz rose', keisu: 'Keisu japonais' },
+    chakra: { root: 'Racine', sacral: 'Sacré', solar: 'Plexus solaire', heart: 'Cœur', throat: 'Gorge', third: 'Troisième œil', crown: 'Couronne', quartz: 'Quartz', temple: 'Cloche de temple', earth: 'Terre', om: 'Om', clarity: 'Clarté', a432: 'La = 432 Hz', zen: 'Zen' },
+    desc: {
+      c3: 'Profond et ancrant. Bronze martelé à la main, avec une longue résonance ondulante.',
+      d3: 'Chaud et fluide, avec un doux battement entre les harmoniques.',
+      e3: 'Clair et puissant. Un bon bol pour ouvrir une séance.',
+      f3: 'Rond et ouvert. Les harmoniques chantent doucement très longtemps.',
+      g3: 'Chantant et léger, avec une vibration vive.',
+      a3: 'Fin et concentré. Idéal pour la méditation et la concentration.',
+      b3: 'Le plus petit de la série : clair et aérien.',
+      crystal: 'Un son presque pur de quartz dépoli. À faire chanter avant tout.',
+      rin: 'Petit bol de temple profond, au son clair et pénétrant.',
+      jambati: 'Le géant de la série. Un bol large et lourd, au bourdonnement profond qu’on ressent plus qu’on ne l’entend.',
+      om: 'Accordé sur 136,1 Hz, le son « Om » de l’année terrestre. Calme et centrant.',
+      mani: 'Un petit bol népalais brillant. Réactif, avec une vibration scintillante.',
+      rose: 'Bol en quartz rose accordé sur La = 432 Hz. Doux, chaud et très long.',
+      keisu: 'Grand bol sombre des temples zen. Solennel et profond, avec un cœur clair.',
+    },
   },
   es: {
     app: 'Cuencos tibetanos', prev: 'Cuenco anterior (< o ←)', next: 'Cuenco siguiente (> o →)', start: 'Haz clic para abrir los cuencos',
     strike: 'Golpear', space: 'espacio', rub: 'Hacer cantar', hush: 'Silencio', volume: 'Volumen', reverb: 'Reverb',
     keys: KEYS('o', 'cambiar', 'elegir', 'toca el cuenco para golpearlo · dibuja círculos a su alrededor para hacerlo cantar'), donate: '☕ Invítame a un café', more: 'Más idiomas',
-    type: { large: 'Gran cuenco tibetano', tibetan: 'Cuenco tibetano', crystal: 'Cuenco de cristal', rin: 'Rin japonés' },
-    chakra: { root: 'Raíz', sacral: 'Sacro', solar: 'Plexo solar', heart: 'Corazón', throat: 'Garganta', third: 'Tercer ojo', crown: 'Corona', quartz: 'Cuarzo', temple: 'Campana de templo' },
-    desc: [
-      'Profundo y enraizante. Bronce martillado a mano con una resonancia larga y ondulante.',
-      'Cálido y fluido, con un suave batido entre los armónicos.',
-      'Brillante y potente. Un buen cuenco para abrir una sesión.',
-      'Redondo y abierto. Los armónicos siguen cantando suavemente mucho tiempo.',
-      'Cantarín y ligero, con una vibración viva.',
-      'Fino y concentrado. Ideal para meditar y enfocarse.',
-      'El más pequeño de la serie: claro y flotante.',
-      'Un tono casi puro de cuarzo esmerilado. Déjalo cantar.',
-      'Pequeño cuenco de templo, profundo, de sonido claro y penetrante.',
-    ],
+    type: { large: 'Gran cuenco tibetano', tibetan: 'Cuenco tibetano', crystal: 'Cuenco de cristal', rin: 'Rin japonés', jambati: 'Cuenco Jambati', om: 'Cuenco Om', mani: 'Cuenco Mani', rose: 'Cuenco de cuarzo rosa', keisu: 'Keisu japonés' },
+    chakra: { root: 'Raíz', sacral: 'Sacro', solar: 'Plexo solar', heart: 'Corazón', throat: 'Garganta', third: 'Tercer ojo', crown: 'Corona', quartz: 'Cuarzo', temple: 'Campana de templo', earth: 'Tierra', om: 'Om', clarity: 'Claridad', a432: 'La = 432 Hz', zen: 'Zen' },
+    desc: {
+      c3: 'Profundo y enraizante. Bronce martillado a mano con una resonancia larga y ondulante.',
+      d3: 'Cálido y fluido, con un suave batido entre los armónicos.',
+      e3: 'Brillante y potente. Un buen cuenco para abrir una sesión.',
+      f3: 'Redondo y abierto. Los armónicos siguen cantando suavemente mucho tiempo.',
+      g3: 'Cantarín y ligero, con una vibración viva.',
+      a3: 'Fino y concentrado. Ideal para meditar y enfocarse.',
+      b3: 'El más pequeño de la serie: claro y flotante.',
+      crystal: 'Un tono casi puro de cuarzo esmerilado. Déjalo cantar.',
+      rin: 'Pequeño cuenco de templo, profundo, de sonido claro y penetrante.',
+      jambati: 'El gigante del conjunto. Un cuenco ancho y pesado, con un zumbido profundo que se siente más que se oye.',
+      om: 'Afinado a 136,1 Hz, el tono «Om» del año terrestre. Tranquilo y centrador.',
+      mani: 'Un cuenco nepalí pequeño y brillante. Responde rápido, con una vibración chispeante.',
+      rose: 'Cuenco de cuarzo rosa afinado en La = 432 Hz. Suave, cálido y muy largo.',
+      keisu: 'Gran cuenco oscuro de los templos zen. Solemne y profundo, con un núcleo claro.',
+    },
   },
 };
 
@@ -366,7 +400,7 @@ function hush() {
 // ---------- Navigatie ----------
 const N = BOWLS.length;
 const mod = (k) => ((k % N) + N) % N;
-let target = store.get('bowl', 0);          // onbegrensde index, zodat de carrousel rond kan draaien
+let target = Math.max(0, BOWLS.findIndex(b => b.id === store.get('bowl', ''))); // onbegrensde index, zodat de carrousel rond kan draaien
 let pos = target;
 const energy = new Array(N).fill(0);
 
@@ -385,9 +419,9 @@ function showInfo() {
   const i = current(), b = BOWLS[i], t = LANGS[lang];
   nameEl.textContent = t.type[b.type];
   metaEl.textContent = `${b.note} · ${b.f.toFixed(1)} Hz · ${t.chakra[b.chakra]}`;
-  descEl.textContent = t.desc[i];
+  descEl.textContent = t.desc[b.id];
   [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === i));
-  store.set('bowl', i);
+  store.set('bowl', b.id);
 }
 
 // Eerste keer: taal van de browser als we die hebben, anders Engels
@@ -465,8 +499,8 @@ function drawBowl(b, cx, cy, R, e, time, alpha, ang) {
   }
   // Binnenkant met trillend oppervlak
   const ig = g2.createRadialGradient(cx, cy + ry * .3, R * .1, cx, cy, R);
-  ig.addColorStop(0, b.crystal ? '#d6dade' : shade(b.metal[0], .6));
-  ig.addColorStop(.75, b.crystal ? '#f2f4f6' : b.metal[1]);
+  ig.addColorStop(0, b.crystal ? shade(b.metal[1], .93) : shade(b.metal[0], .6));
+  ig.addColorStop(.75, b.crystal ? shade(b.metal[2], .96) : b.metal[1]);
   ig.addColorStop(1, b.metal[2]);
   g2.fillStyle = ig;
   g2.beginPath(); g2.ellipse(cx, cy, R * .96, ry * .92, 0, 0, Math.PI * 2); g2.fill();
@@ -639,6 +673,16 @@ function endDrag(ev) {
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 
+let digits = '', digitTimer = 0;
+function typeDigit(k) {
+  clearTimeout(digitTimer);
+  digits += k;
+  const n = +digits;
+  if (n >= 1 && n <= N) jump(n - 1);
+  if (n === 0 || n * 10 > N) digits = '';
+  else digitTimer = setTimeout(() => { digits = ''; }, 800);
+}
+
 document.addEventListener('keydown', (ev) => {
   if ((ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') && ev.key.startsWith('Arrow')) return;
   const k = ev.key;
@@ -647,7 +691,7 @@ document.addEventListener('keydown', (ev) => {
   else if (k === ' ' || k === 'Enter') { unlock(); if (!ev.repeat) strike(current()); }
   else if (k === 'w' || k === 'W') { unlock(); rub ? stopRub() : startRub(current()); }
   else if (k === 's' || k === 'S') hush();
-  else if (/^[1-9]$/.test(k) && +k <= N) jump(+k - 1);
+  else if (/^[0-9]$/.test(k)) typeDigit(k);
   else return;
   ev.preventDefault();
 });

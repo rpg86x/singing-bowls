@@ -1,24 +1,29 @@
-# Singing Bowls 1.2
+# Singing Bowls 1.3
 
-A calm, offline singing bowl app for Windows. Browse 9 bowls with `<` and `>`, strike them, or stir them yourself: draw circles around a bowl with your finger or mouse and it starts to sing. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
+A calm, offline singing bowl app for Windows. Browse 14 bowls with `<` and `>`, strike them, or stir them yourself: draw circles around a bowl with your finger or mouse and it starts to sing. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
 
 ![Singing Bowls](logo.png)
 
 ## Bowls
 
-| # | Bowl | Note | Chakra |
-|---|------|------|--------|
-| 1 | Large Tibetan bowl | C3 | Root |
-| 2–7 | Tibetan bowls | D3 – B3 | Sacral, Solar plexus, Heart, Throat, Third eye, Crown |
-| 8 | Crystal bowl | C4 | Quartz |
-| 9 | Japanese rin | E5 | Temple bell |
+| # | Bowl | Note | Theme |
+|---|------|------|-------|
+| 1 | Jambati bowl (the giant) | G2 | Earth |
+| 2 | Large Tibetan bowl | C3 | Root |
+| 3 | Om bowl (136.1 Hz) | C♯3 | Om |
+| 4–9 | Tibetan bowls | D3 – B3 | Sacral, Solar plexus, Heart, Throat, Third eye, Crown |
+| 10 | Mani bowl (small, Nepalese) | A4 | Clarity |
+| 11 | Crystal bowl | C4 | Quartz |
+| 12 | Rose quartz bowl | A3 (A = 432 Hz) | 432 Hz |
+| 13 | Japanese keisu | F♯3 | Zen |
+| 14 | Japanese rin | E5 | Temple bell |
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
 | `<` `>` / `,` `.` / `←` `→` | Previous / next bowl |
-| `1`–`9` | Jump to a bowl |
+| `1`–`14` | Jump to a bowl (type two digits quickly for 10–14) |
 | `Space` or tap the bowl | Strike (tap near the rim for a brighter tone) |
 | Draw circles around the bowl | Stir it yourself: about one round per second makes it sing fully, stop moving and it fades |
 | `W` | Let the bowl sing by itself |
@@ -47,7 +52,7 @@ If you enjoy the bowls, you can [buy me a coffee ☕](https://urbantechmonk.gumr
 
 ## Nederlands
 
-Een rustige klankschalen-app voor Windows die zonder internet werkt. Met `<` en `>` blader je door 9 schalen. Je kunt ze aanslaan of laten zingen. Je kunt ze ook zelf laten zingen door er met je vinger of muis cirkels omheen te trekken. Alle klanken worden live opgewekt. Start de app door te dubbelklikken op `launch.vbs`. De taal kies je rechtsboven.
+Een rustige klankschalen-app voor Windows die zonder internet werkt. Met `<` en `>` blader je door 14 schalen. Je kunt ze aanslaan of laten zingen. Je kunt ze ook zelf laten zingen door er met je vinger of muis cirkels omheen te trekken. Alle klanken worden live opgewekt. Start de app door te dubbelklikken op `launch.vbs`. De taal kies je rechtsboven.
 
 ## License
 
