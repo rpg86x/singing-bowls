@@ -1,4 +1,4 @@
-# Singing Bowls 1.3
+# Singing Bowls 1.4
 
 A calm, offline singing bowl app for Windows. Browse 14 bowls with `<` and `>`, strike them, or stir them yourself: draw circles around a bowl with your finger or mouse and it starts to sing. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
 
