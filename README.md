@@ -4,6 +4,14 @@ A calm, offline singing bowl app for Windows. Browse 14 bowls with `<` and `>`, 
 
 ![Singing Bowls](logo.png)
 
+## Phone or tablet?
+
+One app for phones and tablets: the same APK installs on both and adapts to the screen by itself.
+
+- **Phone:** one bowl at a time, swipe with ‹ ›; the *Phone speaker* mode switches on by itself so the deep bowls don't buzz.
+- **Tablet:** the same app with a bigger bowl, easier for drawing circles; the phone-speaker mode is off.
+
+
 ## Bowls
 
 | # | Bowl | Note | Theme |
