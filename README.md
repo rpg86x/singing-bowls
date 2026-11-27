@@ -1,4 +1,4 @@
-# Singing Bowls 1.4
+# Singing Bowls 1.5
 
 A calm, offline singing bowl app for Windows. Browse 14 bowls with `<` and `>`, strike them, or stir them yourself: draw circles around a bowl with your finger or mouse and it starts to sing. Every sound is synthesized live with the Web Audio API, so there are no audio files and the app needs no internet.
 
@@ -11,6 +11,10 @@ One app for phones and tablets: the same APK installs on both and adapts to the 
 - **Phone:** one bowl at a time, swipe with ‹ ›; the *Phone speaker* mode switches on by itself so the deep bowls don't buzz.
 - **Tablet:** the same app with a bigger bowl, easier for drawing circles; the phone-speaker mode is off.
 
+
+## What's new in 1.5
+
+- **Clean sound on Android:** some Android phones crackled because the WebView ran out of audio buffer. On Android the app now uses a larger audio buffer, a shorter reverb tail and schedules notes 20 ms ahead. Desktop is unchanged.
 
 ## Bowls
 
